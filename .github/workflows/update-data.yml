@@ -1,0 +1,44 @@
+name: Update Blue Archive Gift Data
+
+on:
+  # GitHub Actions 画面から「Run workflow」で手動実行可能
+  workflow_dispatch:
+  # 毎週月曜 05:00 JST (UTC 日曜 20:00) に自動チェック
+  schedule:
+    - cron: "0 20 * * 0"
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install BeautifulSoup4
+        run: pip install beautifulsoup4
+
+      - name: Download latest wiki and SchaleDB data
+        run: python scripts/download_raw.py
+
+      - name: Rebuild data/gifts_data.js
+        run: python scripts/build_data.py
+
+      - name: Commit and push if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gifts_data.js
+          if git diff --cached --quiet; then
+            echo "No changes in gifts_data.js"
+          else
+            git commit -m "chore: update gift and student data"
+            git push
+          fi

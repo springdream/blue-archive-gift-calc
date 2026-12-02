@@ -1,0 +1,13 @@
+# 元データキャッシュ（約17MBのためリポジトリには含めない）
+scripts/raw/
+
+# Python キャッシュ
+__pycache__/
+*.pyc
+*.pyo
+
+# OS / エディタの一時ファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
