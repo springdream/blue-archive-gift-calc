@@ -142,6 +142,25 @@ SCHOOL_NAMES = {
     "ETC": "その他・コラボ",
 }
 
+SCHOOL_NAMES_EN = {
+    "Abydos": "Abydos",
+    "Gehenna": "Gehenna",
+    "Trinity": "Trinity",
+    "Millennium": "Millennium",
+    "Hyakkiyako": "Hyakkiyako",
+    "Shanhaijing": "Shanhaijing",
+    "RedWinter": "Red Winter",
+    "Valkyrie": "Valkyrie",
+    "Arius": "Arius",
+    "SRT": "SRT",
+    "Highlander": "Highlander",
+    "WildHunt": "Wild Hunt",
+    "Odyssey": "Odyssey",
+    "Sakugawa": "Sakugawa",
+    "Tokiwadai": "Tokiwadai",
+    "ETC": "Other / Collab",
+}
+
 # Build students list
 students_out = []
 seen_schools = set()
@@ -270,8 +289,10 @@ for g in favor_items:
                 print(f"DIFF on {gid} {g['Name']}: fav_diff={[(s, jp_students[s]['Name']) for s in diff_fav]} like_diff={[(s, jp_students[s]['Name']) for s in diff_like]}")
 
     jp_name = re.sub(r"\s+", " ", g.get("Name", "")).strip()
-    en_name = re.sub(r"\s+", " ", en_items.get(str(gid), {}).get("Name", "") or wmeta.get("nameEn", "")).strip()
+    en_item = en_items.get(str(gid), {})
+    en_name = re.sub(r"\s+", " ", en_item.get("Name", "") or wmeta.get("nameEn", "")).strip()
     desc = re.sub(r"\s+", " ", g.get("Desc", "")).strip()
+    desc_en = re.sub(r"\s+", " ", en_item.get("Desc", "")).strip()
     schale_icon = f"https://schaledb.com/images/item/icon/{icon_key}.webp"
 
     norm_jp = jp_name.replace("～", "〜")
@@ -283,6 +304,7 @@ for g in favor_items:
         "name": jp_name,
         "nameEn": en_name,
         "desc": desc,
+        "descEn": desc_en,
         "rarity": rarity_num,
         "isUniversal": is_universal,
         "baseExp": base_exp,
@@ -301,10 +323,12 @@ print(f"Total wiki vs SchaleDB diffs: {mismatch_count}")
 
 # Ensure all seen schools have a display label
 schools_out = {code: SCHOOL_NAMES.get(code, code) for code in sorted(seen_schools)}
+schools_en_out = {code: SCHOOL_NAMES_EN.get(code, code) for code in sorted(seen_schools)}
 
 payload = {
     "source": "bluearchive.wiki/wiki/Affection + SchaleDB",
     "schools": schools_out,
+    "schoolsEn": schools_en_out,
     "students": students_out,
     "gifts": gifts_out,
 }

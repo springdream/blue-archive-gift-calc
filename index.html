@@ -29,37 +29,41 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">ブルアカ 贈り物仕分け計算機</h1>
-          <p class="brand-sub">複数生徒の絆上げで「消費していい贈り物」と「キープすべき贈り物」を一目で判別</p>
+          <h1 class="brand-title" data-i18n="brandTitle">ブルアカ 贈り物仕分け計算機</h1>
+          <p class="brand-sub" data-i18n="brandSub">複数生徒の絆上げで「消費していい贈り物」と「キープすべき贈り物」を一目で判別</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <button type="button" id="exportImageBtn" class="btn-primary" title="選んだ生徒と贈り物のアイコン一覧をPNG画像で出力">
+        <button type="button" id="exportImageBtn" class="btn-primary" data-i18n-title="exportBtnTitle" title="選んだ生徒と贈り物のアイコン一覧をPNG画像で出力">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
             <circle cx="8.5" cy="8.5" r="1.5"/>
             <polyline points="21 15 16 10 5 21"/>
           </svg>
-          <span>画像出力</span>
+          <span data-i18n="exportBtn">画像出力</span>
         </button>
-        <a class="btn-ghost" href="https://bluearchive.wiki/wiki/Affection" target="_blank" rel="noopener noreferrer" title="データ参照元 Wiki を開く">
+        <a class="btn-ghost" href="https://bluearchive.wiki/wiki/Affection" target="_blank" rel="noopener noreferrer" data-i18n-title="wikiBtnTitle" title="データ参照元 Wiki を開く">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
             <polyline points="15 3 21 3 21 9"/>
             <line x1="10" y1="14" x2="21" y2="3"/>
           </svg>
-          <span>Wiki表</span>
+          <span data-i18n="wikiBtn">Wiki表</span>
         </a>
-        <button type="button" id="presetMenuBtn" class="btn-ghost" title="生徒グループのプリセットを保存・読込">
+        <button type="button" id="presetMenuBtn" class="btn-ghost" data-i18n-title="presetBtnTitle" title="生徒グループのプリセットを保存・読込">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
             <polyline points="17 21 17 13 7 13 7 21"/>
             <polyline points="7 3 7 8 15 8"/>
           </svg>
-          <span>プリセット</span>
+          <span data-i18n="presetBtn">プリセット</span>
         </button>
-        <button type="button" id="themeToggleBtn" class="btn-icon" title="ダークモード切替" aria-label="ダークモード切替">
+        <div class="segmented lang-switch" role="group" aria-label="Language">
+          <button type="button" class="seg-btn active" data-lang="ja">JP</button>
+          <button type="button" class="seg-btn" data-lang="en">EN</button>
+        </div>
+        <button type="button" id="themeToggleBtn" class="btn-icon" data-i18n-title="themeToggleTitle" title="ダークモード切替" aria-label="ダークモード切替">
           <svg id="themeIconSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="5"/>
             <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
@@ -77,15 +81,15 @@
 
   <main class="app-layout">
     <!-- 左パネル：生徒選択 -->
-    <aside class="student-panel" aria-label="絆上げ対象の生徒を選択">
+    <aside class="student-panel" aria-label="Target Students">
       <div class="panel-card selected-box">
         <div class="panel-header-row">
           <h2 class="panel-title">
             <span class="accent-bar"></span>
-            絆上げ対象の生徒
+            <span data-i18n="selectedHeading">絆上げ対象の生徒</span>
             <span id="selectedCountBadge" class="count-pill">0人</span>
           </h2>
-          <button type="button" id="clearStudentsBtn" class="btn-text-danger" disabled>すべて解除</button>
+          <button type="button" id="clearStudentsBtn" class="btn-text-danger" data-i18n="clearAll" disabled>すべて解除</button>
         </div>
 
         <div id="selectedStudentsList" class="selected-chips">
@@ -99,15 +103,15 @@
             <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <input type="search" id="studentSearchInput" placeholder="生徒名で検索（例: ミカ, ひな, Hoshino）" autocomplete="off" />
+            <input type="search" id="studentSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="生徒名で検索（例: ミカ, ひな, Hoshino）" autocomplete="off" />
           </div>
           <div class="picker-filter-row">
-            <select id="schoolFilterSelect" aria-label="学園フィルタ">
+            <select id="schoolFilterSelect" aria-label="School filter">
               <option value="ALL">すべての学園</option>
             </select>
-            <label class="toggle-chip" title="選択中の生徒だけを表示">
+            <label class="toggle-chip" data-i18n-title="onlySelectedTitle" title="選択中の生徒だけを表示">
               <input type="checkbox" id="onlySelectedStudentsChk" />
-              <span>選択中のみ</span>
+              <span data-i18n="onlySelected">選択中のみ</span>
             </label>
           </div>
           <div class="picker-meta-row">
@@ -122,30 +126,30 @@
     </aside>
 
     <!-- 右パネル：贈り物仕分け結果 -->
-    <section class="results-panel is-compact" aria-label="贈り物の仕分け結果">
+    <section class="results-panel is-compact" aria-label="Gift classification results">
       <!-- ツールバー -->
       <div class="panel-card toolbar-card">
         <div class="options-bar options-bar-single">
-          <div class="segmented" role="group" aria-label="表示形式切替">
-            <button type="button" class="seg-btn active" data-display-mode="compact">簡易表示</button>
-            <button type="button" class="seg-btn" data-display-mode="detail">詳細表示</button>
+          <div class="segmented" role="group" aria-label="Display mode">
+            <button type="button" class="seg-btn active" data-display-mode="compact" data-i18n="modeCompact">簡易表示</button>
+            <button type="button" class="seg-btn" data-display-mode="detail" data-i18n="modeDetail">詳細表示</button>
           </div>
 
           <div class="option-group">
-            <label class="switch-label" title="消費してOK欄から、愛用品（Unique Gear）のT2強化に使う贈り物を別枠に分けて誤消費を防ぎます">
+            <label class="switch-label" data-i18n-title="separateGearTitle" title="消費してOK欄から、愛用品（Unique Gear）のT2強化に使う贈り物を別枠に分けて誤消費を防ぎます">
               <input type="checkbox" id="separateGearChk" checked />
               <span class="switch-ui"></span>
-              <span>消費OKから愛用品素材を別枠に分ける</span>
+              <span data-i18n="separateGear">消費OKから愛用品素材を別枠に分ける</span>
             </label>
           </div>
 
           <div class="sort-wrap">
-            <label for="giftSortSelect">並び順:</label>
+            <label for="giftSortSelect" data-i18n="sortLabel">並び順:</label>
             <select id="giftSortSelect">
-              <option value="default">デフォルト</option>
-              <option value="leastUsed">他生徒の好みが少ない順（余りやすい順）</option>
-              <option value="maxExp">対象生徒の最大効果順</option>
-              <option value="name">名前順</option>
+              <option value="default" data-i18n="sortDefault">デフォルト</option>
+              <option value="leastUsed" data-i18n="sortLeastUsed">他生徒の好みが少ない順（余りやすい順）</option>
+              <option value="maxExp" data-i18n="sortMaxExp">対象生徒の最大効果順</option>
+              <option value="name" data-i18n="sortName">名前順</option>
             </select>
           </div>
         </div>
@@ -155,8 +159,8 @@
       <div id="emptySelectionBanner" class="guide-banner">
         <div class="guide-icon">💡</div>
         <div>
-          <strong>まずは左の一覧から絆上げしたい生徒を選んでください（複数選択OK）</strong>
-          <p>生徒を選ぶと、選んだ生徒たちが好む「キープ用」と、誰も好まない「消費してOK」の贈り物に自動で仕分けられます。</p>
+          <strong data-i18n="guideTitle">まずは左の一覧から絆上げしたい生徒を選んでください（複数選択OK）</strong>
+          <p data-i18n="guideDesc">生徒を選ぶと、選んだ生徒たちが好む「キープ用」と、誰も好まない「消費してOK」の贈り物に自動で仕分けられます。</p>
         </div>
       </div>
 
@@ -166,10 +170,10 @@
           <div>
             <h2 class="section-title">
               <span class="status-dot dot-safe"></span>
-              消費してOK<span class="title-detail">（選んだ生徒が好まない贈り物）</span>
+              <span data-i18n="safeTitle">消費してOK</span><span class="title-detail" data-i18n="safeTitleDetail">（選んだ生徒が好まない贈り物）</span>
               <span id="safeSectionBadge" class="section-count">0種</span>
             </h2>
-            <p class="section-desc">選択した生徒の誰にとっても通常効果（★2: +20 / ★3: +120）の贈り物です。選択ボックス製造（テイラーメイド）の素材や通常消費に回して損しません。</p>
+            <p class="section-desc" data-i18n="safeDesc">選択した生徒の誰にとっても通常効果（★2: +20 / ★3: +120）の贈り物です。選択ボックス製造（テイラーメイド）の素材や通常消費に回して損しません。</p>
           </div>
         </div>
         <div id="safeGiftGrid" class="gift-grid"></div>
@@ -178,11 +182,11 @@
         <div id="safeGearSubSection" class="sub-section hidden">
           <div class="sub-section-header">
             <h3>
-              <span class="badge-gear-inline">愛用品素材</span>
-              <span class="title-detail">選んだ生徒は好まないが、愛用品T2強化に使用する贈り物</span>
+              <span class="badge-gear-inline" data-i18n="gearBadge">愛用品素材</span>
+              <span class="title-detail" data-i18n="gearTitleDetail">選んだ生徒は好まないが、愛用品T2強化に使用する贈り物</span>
               <span id="safeGearCount" class="section-count">0種</span>
             </h3>
-            <p>愛用品のT2解放で1人あたり4個消費します。必要な分を残して余剰分を消費するのがおすすめです。</p>
+            <p data-i18n="gearDesc">愛用品のT2解放で1人あたり4個消費します。必要な分を残して余剰分を消費するのがおすすめです。</p>
           </div>
           <div id="safeGearGrid" class="gift-grid"></div>
         </div>
@@ -194,10 +198,10 @@
           <div>
             <h2 class="section-title">
               <span class="status-dot dot-keep"></span>
-              キープ<span class="title-detail">・優先して渡す贈り物（選んだ生徒が好む）</span>
+              <span data-i18n="keepTitle">キープ</span><span class="title-detail" data-i18n="keepTitleDetail">・優先して渡す贈り物（選んだ生徒が好む）</span>
               <span id="keepSectionBadge" class="section-count">0種</span>
             </h2>
-            <p class="section-desc">選択した生徒の誰かに追加ボーナスがある贈り物です。複数の生徒が好む場合は、獲得絆Ptが高い生徒が先頭（おすすめ）に表示されます。</p>
+            <p class="section-desc" data-i18n="keepDesc">選択した生徒の誰かに追加ボーナスがある贈り物です。複数の生徒が好む場合は、獲得絆Ptが高い生徒が先頭（おすすめ）に表示されます。</p>
           </div>
         </div>
         <div id="keepGiftGrid" class="gift-grid"></div>
@@ -209,10 +213,10 @@
           <div>
             <h2 class="section-title">
               <span class="status-dot dot-univ"></span>
-              全員共通<span class="title-detail">の贈り物（花束・特別）</span>
+              <span data-i18n="univTitle">全員共通</span><span class="title-detail" data-i18n="univTitleDetail">の贈り物（花束・特別）</span>
               <span id="univSectionBadge" class="section-count">4種</span>
             </h2>
-            <p class="section-desc">どの生徒に渡しても一律で高い絆ポイント（+60 または +240）を得られる特別な贈り物です。</p>
+            <p class="section-desc" data-i18n="univDesc">どの生徒に渡しても一律で高い絆ポイント（+60 または +240）を得られる特別な贈り物です。</p>
           </div>
         </div>
         <div id="univGiftGrid" class="gift-grid"></div>
@@ -234,12 +238,12 @@
             <p id="modalGiftNameEn" class="modal-sub"></p>
           </div>
         </div>
-        <button type="button" id="closeGiftModalBtn" class="btn-icon" aria-label="閉じる">✕</button>
+        <button type="button" id="closeGiftModalBtn" class="btn-icon" aria-label="Close">✕</button>
       </div>
       <div id="giftModalBody" class="modal-body"></div>
       <div class="modal-footer">
-        <a id="modalWikiLink" class="btn-ghost" href="#" target="_blank" rel="noopener noreferrer">Blue Archive Wiki で開く</a>
-        <button type="button" id="closeGiftModalFooterBtn" class="btn-primary">閉じる</button>
+        <a id="modalWikiLink" class="btn-ghost" href="#" target="_blank" rel="noopener noreferrer" data-i18n="openWiki">Blue Archive Wiki で開く</a>
+        <button type="button" id="closeGiftModalFooterBtn" class="btn-primary" data-i18n="closeBtn">閉じる</button>
       </div>
     </div>
   </div>
@@ -249,48 +253,48 @@
     <div class="modal-dialog modal-export">
       <div class="modal-header">
         <div>
-          <h2 id="exportModalTitle">アイコン一覧の画像出力（PNG）</h2>
-          <p class="modal-sub">選んだ生徒・使って良い贈り物・愛用品素材・必要な贈り物をアイコンのみで1枚の画像にします</p>
+          <h2 id="exportModalTitle" data-i18n="exportModalTitle">アイコン一覧の画像出力（PNG）</h2>
+          <p class="modal-sub" data-i18n="exportModalSub">選んだ生徒・使って良い贈り物・愛用品素材・必要な贈り物をアイコンのみで1枚の画像にします</p>
         </div>
-        <button type="button" id="closeExportModalBtn" class="btn-icon" aria-label="閉じる">✕</button>
+        <button type="button" id="closeExportModalBtn" class="btn-icon" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <div class="export-controls">
-          <div class="segmented" role="group" aria-label="出力対象レアリティ">
-            <button type="button" class="seg-btn active" data-export-rarity="ALL">★2＋★3</button>
-            <button type="button" class="seg-btn" data-export-rarity="2">★2 通常のみ</button>
-            <button type="button" class="seg-btn" data-export-rarity="3">★3 高級のみ</button>
+          <div class="segmented" role="group" aria-label="Export rarity">
+            <button type="button" class="seg-btn active" data-export-rarity="ALL" data-i18n="exportRarityAll">★2＋★3</button>
+            <button type="button" class="seg-btn" data-export-rarity="2" data-i18n="exportRarity2">★2 通常のみ</button>
+            <button type="button" class="seg-btn" data-export-rarity="3" data-i18n="exportRarity3">★3 高級のみ</button>
           </div>
           <div class="export-selects">
             <label class="export-inline-label">
-              1行の数:
+              <span data-i18n="exportColsLabel">1行の数:</span>
               <select id="exportColsSelect">
-                <option value="6">6列（スマホ向け）</option>
-                <option value="8" selected>8列（標準）</option>
-                <option value="10">10列（横長）</option>
-                <option value="12">12列（ワイド）</option>
+                <option value="6" data-i18n="exportCols6">6列（スマホ向け）</option>
+                <option value="8" selected data-i18n="exportCols8">8列（標準）</option>
+                <option value="10" data-i18n="exportCols10">10列（横長）</option>
+                <option value="12" data-i18n="exportCols12">12列（ワイド）</option>
               </select>
             </label>
             <label class="export-inline-label">
-              背景:
+              <span data-i18n="exportThemeLabel">背景:</span>
               <select id="exportThemeSelect">
-                <option value="light">ライト</option>
-                <option value="dark">ダーク</option>
+                <option value="light" data-i18n="themeLight">ライト</option>
+                <option value="dark" data-i18n="themeDark">ダーク</option>
               </select>
             </label>
           </div>
         </div>
 
-        <div id="exportStatus" class="export-status hidden">画像を生成中...</div>
+        <div id="exportStatus" class="export-status hidden" data-i18n="exportGenerating">画像を生成中...</div>
         <div class="export-preview-wrap">
           <canvas id="exportCanvas" class="export-canvas"></canvas>
         </div>
       </div>
       <div class="modal-footer export-footer">
-        <span id="exportCopyToast" class="copy-toast hidden">クリップボードにコピーしました！</span>
+        <span id="exportCopyToast" class="copy-toast hidden" data-i18n="copySuccess">クリップボードにコピーしました！</span>
         <div class="export-footer-btns">
-          <button type="button" id="copyExportImageBtn" class="btn-ghost">画像をコピー</button>
-          <button type="button" id="downloadExportImageBtn" class="btn-primary">PNGをダウンロード</button>
+          <button type="button" id="copyExportImageBtn" class="btn-ghost" data-i18n="copyImageBtn">画像をコピー</button>
+          <button type="button" id="downloadExportImageBtn" class="btn-primary" data-i18n="downloadPngBtn">PNGをダウンロード</button>
         </div>
       </div>
     </div>
@@ -300,13 +304,13 @@
   <div id="presetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
     <div class="modal-dialog modal-sm">
       <div class="modal-header">
-        <h2 id="presetModalTitle">生徒グループのプリセット</h2>
-        <button type="button" id="closePresetModalBtn" class="btn-icon" aria-label="閉じる">✕</button>
+        <h2 id="presetModalTitle" data-i18n="presetModalTitle">生徒グループのプリセット</h2>
+        <button type="button" id="closePresetModalBtn" class="btn-icon" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <div class="preset-save-row">
-          <input type="text" id="presetNameInput" placeholder="プリセット名（例: 総力戦アタッカー）" maxlength="32" />
-          <button type="button" id="savePresetBtn" class="btn-primary">現在の選択を保存</button>
+          <input type="text" id="presetNameInput" data-i18n-placeholder="presetPlaceholder" placeholder="プリセット名（例: 総力戦アタッカー）" maxlength="32" />
+          <button type="button" id="savePresetBtn" class="btn-primary" data-i18n="savePresetBtn">現在の選択を保存</button>
         </div>
         <div id="presetList" class="preset-list"></div>
       </div>
@@ -315,17 +319,17 @@
 
   <footer class="app-footer">
     <p class="footer-sources">
-      データ参照元:
+      <span data-i18n="footerSourcesLabel">データ参照元:</span>
       <a href="https://bluearchive.wiki/wiki/Affection" target="_blank" rel="noopener noreferrer">Blue Archive Wiki (Affection)</a>
       / <a href="https://schaledb.com/" target="_blank" rel="noopener noreferrer">SchaleDB</a>
-      / <a href="https://bluearchive.wikiru.jp/?%E8%B4%88%E3%82%8A%E7%89%A9#c4808b3c" target="_blank" rel="noopener noreferrer">ブルアカ攻略Wiki（表示順）</a>
+      / <a href="https://bluearchive.wikiru.jp/?%E8%B4%88%E3%82%8A%E7%89%A9#c4808b3c" target="_blank" rel="noopener noreferrer" data-i18n="footerWikiru">ブルアカ攻略Wiki（表示順）</a>
     </p>
-    <p class="footer-disclaimer">
+    <p class="footer-disclaimer" data-i18n-html="footerDisclaimer">
       本サイトは『ブルーアーカイブ -Blue Archive-』の非公式・非営利ファンツールであり、NEXON Games / Yostar とは一切関係ありません。<br />
       掲載しているゲーム関連情報・画像等の著作権および知的財産権はすべて権利元（&copy; NEXON Games Co., Ltd. &amp; Yostar, Inc.）に帰属します。権利者様からの削除依頼等があった場合は速やかに対応いたします。
     </p>
     <p class="footer-contact">
-      連絡先: <a href="https://x.com/sigfunc8" target="_blank" rel="noopener noreferrer">x.com/sigfunc8</a>
+      <span data-i18n="footerContactLabel">連絡先:</span> <a href="https://x.com/sigfunc8" target="_blank" rel="noopener noreferrer">x.com/sigfunc8</a>
     </p>
   </footer>
 
