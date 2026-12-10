@@ -426,12 +426,9 @@
       if (g.gearStudents.length > 0) {
         tipParts.push(`愛用品素材(${g.gearStudents.length}人)`);
       }
-      const qty = state.calcMode ? Number(state.counts[g.id] || 0) : 0;
-      const qtyBadge = qty > 0 ? `<span class="gift-icon-qty">${qty}</span>` : "";
       return `
         <button type="button" class="gift-icon-tile rarity-${g.rarity}" data-open-gift="${g.id}" title="${escapeHtml(tipParts.join(" | "))}" aria-label="${escapeHtml(g.name)}">
           <img src="${escapeHtml(g.icon)}" alt="${escapeHtml(g.name)}" loading="lazy" onerror="this.onerror=null;this.src='${escapeHtml(g.fallbackIcon)}'" />
-          ${qtyBadge}
         </button>`;
     }
 
