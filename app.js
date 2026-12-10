@@ -41,6 +41,7 @@
     onlySelectedStudents: false,
     rarityFilter: "ALL", // ALL | 2 | 3 | UNIV
     viewMode: "BOTH",    // BOTH | SAFE | KEEP
+    displayMode: "detail", // detail | compact
     separateGear: false,
     calcMode: false,
     sortMode: "default",
@@ -55,6 +56,9 @@
   if (typeof savedOpts.separateGear === "boolean") state.separateGear = savedOpts.separateGear;
   if (typeof savedOpts.calcMode === "boolean") state.calcMode = savedOpts.calcMode;
   if (typeof savedOpts.sortMode === "string") state.sortMode = savedOpts.sortMode;
+  if (savedOpts.displayMode === "detail" || savedOpts.displayMode === "compact") {
+    state.displayMode = savedOpts.displayMode;
+  }
 
   // 存在しないIDを掃除
   for (const id of [...state.selectedIds]) {
@@ -87,6 +91,7 @@
     resetCountsBtn: document.getElementById("resetCountsBtn"),
 
     emptySelectionBanner: document.getElementById("emptySelectionBanner"),
+    resultsPanel: document.querySelector(".results-panel"),
 
     sectionSafe: document.getElementById("sectionSafe"),
     safeSectionBadge: document.getElementById("safeSectionBadge"),
@@ -409,6 +414,27 @@
 
   function renderGiftCard(entry, kind) {
     const g = entry.gift;
+
+    // 簡易表示モード：贈り物アイコンのみ（ホバーで詳細ツールチップ、クリックで詳細モーダル）
+    if (state.displayMode === "compact") {
+      const tipParts = [g.name];
+      if (kind === "keep" && entry.matches.length > 0) {
+        tipParts.push(entry.matches.map((m) => `${m.student.name}(+${m.exp})`).join(" / "));
+      } else {
+        tipParts.push(`+${g.baseExp}`);
+      }
+      if (g.gearStudents.length > 0) {
+        tipParts.push(`愛用品素材(${g.gearStudents.length}人)`);
+      }
+      const qty = state.calcMode ? Number(state.counts[g.id] || 0) : 0;
+      const qtyBadge = qty > 0 ? `<span class="gift-icon-qty">${qty}</span>` : "";
+      return `
+        <button type="button" class="gift-icon-tile rarity-${g.rarity}" data-open-gift="${g.id}" title="${escapeHtml(tipParts.join(" | "))}" aria-label="${escapeHtml(g.name)}">
+          <img src="${escapeHtml(g.icon)}" alt="${escapeHtml(g.name)}" loading="lazy" onerror="this.onerror=null;this.src='${escapeHtml(g.fallbackIcon)}'" />
+          ${qtyBadge}
+        </button>`;
+    }
+
     const stars = g.rarity === 3 ? "★★★" : "★★";
     const gearLen = g.gearStudents.length;
 
@@ -567,6 +593,7 @@
   }
 
   function renderResults() {
+    dom.resultsPanel.classList.toggle("is-compact", state.displayMode === "compact");
     const classified = classifyGifts();
     const hasSelection = state.selectedIds.size > 0;
     dom.emptySelectionBanner.classList.toggle("hidden", hasSelection);
@@ -1222,6 +1249,7 @@
       separateGear: state.separateGear,
       calcMode: state.calcMode,
       sortMode: state.sortMode,
+      displayMode: state.displayMode,
     });
   }
 
@@ -1279,6 +1307,16 @@
       const btn = e.target.closest("[data-remove-student]");
       if (!btn) return;
       toggleStudent(btn.dataset.removeStudent);
+    });
+
+    // 表示形式切替（詳細表示 / 簡易表示）
+    document.querySelectorAll("[data-display-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.displayMode = btn.dataset.displayMode;
+        document.querySelectorAll("[data-display-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+        saveOptions();
+        renderResults();
+      });
     });
 
     // セグメントボタン（レアリティ・表示モード）
@@ -1470,6 +1508,9 @@
   dom.separateGearChk.checked = state.separateGear;
   dom.calcModeChk.checked = state.calcMode;
   dom.giftSortSelect.value = state.sortMode;
+  document.querySelectorAll("[data-display-mode]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.displayMode === state.displayMode);
+  });
   bindEvents();
   renderAll();
 })();

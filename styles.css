@@ -994,6 +994,123 @@ button.kpi-card:hover {
   gap: 12px;
 }
 
+/* 簡易表示（アイコンのみ・1画面俯瞰モード） */
+.results-panel.is-compact {
+  gap: 10px;
+}
+
+.results-panel.is-compact .toolbar-card {
+  padding: 12px 14px;
+  gap: 10px;
+}
+
+.results-panel.is-compact .kpi-card {
+  padding: 7px 11px;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.results-panel.is-compact .kpi-value {
+  font-size: 1.25rem;
+}
+
+.results-panel.is-compact .kpi-sub,
+.results-panel.is-compact .section-desc,
+.results-panel.is-compact .sub-section-header p,
+.results-panel.is-compact .title-detail,
+.results-panel.is-compact .guide-banner p {
+  display: none;
+}
+
+.results-panel.is-compact .guide-banner {
+  padding: 9px 14px;
+}
+
+.results-panel.is-compact .gift-section {
+  padding: 11px 14px 13px;
+}
+
+.results-panel.is-compact .section-header {
+  margin-bottom: 9px;
+}
+
+.results-panel.is-compact .section-title {
+  font-size: 0.94rem;
+}
+
+.results-panel.is-compact .sub-section {
+  margin-top: 11px;
+  padding-top: 10px;
+}
+
+.results-panel.is-compact .sub-section-header h3 {
+  font-size: 0.84rem;
+  margin-bottom: 8px;
+}
+
+.results-panel.is-compact .gift-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gift-icon-tile {
+  position: relative;
+  width: 68px;
+  height: 54px;
+  padding: 3px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  flex-shrink: 0;
+}
+
+.gift-icon-tile.rarity-2 {
+  background: linear-gradient(145deg, #e5c476, #f7e4a8);
+  border: 1.5px solid #d5ae54;
+}
+
+.gift-icon-tile.rarity-3 {
+  background: linear-gradient(145deg, #b27bf6, #ef9fe8);
+  border: 1.5px solid #a263ef;
+}
+
+.gift-icon-tile:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 4px 12px rgba(18, 138, 250, 0.28);
+  z-index: 2;
+}
+
+.gift-icon-tile img {
+  width: 58px;
+  height: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.2));
+  pointer-events: none;
+}
+
+.gift-icon-qty {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
 .empty-state {
   grid-column: 1 / -1;
   text-align: center;
