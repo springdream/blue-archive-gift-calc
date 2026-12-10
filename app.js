@@ -39,8 +39,6 @@
     searchQuery: "",
     schoolFilter: "ALL",
     onlySelectedStudents: false,
-    rarityFilter: "ALL", // ALL | 2 | 3 | UNIV
-    viewMode: "BOTH",    // BOTH | SAFE | KEEP
     displayMode: "detail", // detail | compact
     separateGear: false,
     calcMode: false,
@@ -76,11 +74,6 @@
     studentMatchCount: document.getElementById("studentMatchCount"),
     samplePresetBtn: document.getElementById("samplePresetBtn"),
     studentGrid: document.getElementById("studentGrid"),
-
-    kpiSafeCount: document.getElementById("kpiSafeCount"),
-    kpiKeepCount: document.getElementById("kpiKeepCount"),
-    kpiGearCount: document.getElementById("kpiGearCount"),
-    kpiUnivCount: document.getElementById("kpiUnivCount"),
 
     separateGearChk: document.getElementById("separateGearChk"),
     calcModeChk: document.getElementById("calcModeChk"),
@@ -595,31 +588,18 @@
     const hasSelection = state.selectedIds.size > 0;
     dom.emptySelectionBanner.classList.toggle("hidden", hasSelection);
 
-    // KPI（現在のレアリティ絞り込みに連動しつつ全体把握しやすく）
-    const safeFilteredAll = applyRarityFilter(classified.safeList);
-    const safeGearFiltered = applyRarityFilter(classified.safeGearList);
-    const keepFiltered = applyRarityFilter(classified.keepList);
-    const univFiltered = state.rarityFilter === "ALL" || state.rarityFilter === "UNIV" ? classified.univList : [];
-
+    const safeFilteredAll = classified.safeList;
+    const safeGearFiltered = classified.safeGearList;
+    const keepFiltered = classified.keepList;
+    const univFiltered = classified.univList;
     const totalSafeCount = safeFilteredAll.length + safeGearFiltered.length;
-    const safeGearInsideCount = [...safeFilteredAll, ...safeGearFiltered].filter((e) => e.gift.gearStudents.length > 0).length;
 
-    dom.kpiSafeCount.textContent = String(totalSafeCount);
-    dom.kpiKeepCount.textContent = String(keepFiltered.length);
-    dom.kpiGearCount.textContent = String(safeGearInsideCount);
-    dom.kpiUnivCount.textContent = String(univFiltered.length);
-
-    // セクション表示制御
-    const showSafe = state.rarityFilter !== "UNIV" && (state.viewMode === "BOTH" || state.viewMode === "SAFE");
-    const showKeep = state.rarityFilter !== "UNIV" && (state.viewMode === "BOTH" || state.viewMode === "KEEP");
-    const showUniv = univFiltered.length > 0 && (state.rarityFilter === "UNIV" || state.viewMode === "BOTH");
-
-    dom.sectionSafe.classList.toggle("hidden", !showSafe);
-    dom.sectionKeep.classList.toggle("hidden", !showKeep);
-    dom.sectionUniv.classList.toggle("hidden", !showUniv);
+    dom.sectionSafe.classList.remove("hidden");
+    dom.sectionKeep.classList.remove("hidden");
+    dom.sectionUniv.classList.toggle("hidden", univFiltered.length === 0);
 
     // 消費OK描画
-    const sortedSafe = sortEntries(safeFilteredAll, "safe");
+    const sortedSafe = sortEntries(safeFilteredAll);
     dom.safeSectionBadge.textContent = `${totalSafeCount}種`;
     if (sortedSafe.length === 0) {
       dom.safeGiftGrid.innerHTML = `<div class="empty-state">${
@@ -635,13 +615,13 @@
     const showSafeGearSub = state.separateGear && safeGearFiltered.length > 0;
     dom.safeGearSubSection.classList.toggle("hidden", !showSafeGearSub);
     if (showSafeGearSub) {
-      const sortedSafeGear = sortEntries(safeGearFiltered, "safe");
+      const sortedSafeGear = sortEntries(safeGearFiltered);
       dom.safeGearCount.textContent = `${sortedSafeGear.length}種`;
       dom.safeGearGrid.innerHTML = sortedSafeGear.map((e) => renderGiftCard(e, "safe")).join("");
     }
 
     // キープ描画
-    const sortedKeep = sortEntries(keepFiltered, "keep");
+    const sortedKeep = sortEntries(keepFiltered);
     dom.keepSectionBadge.textContent = `${sortedKeep.length}種`;
     if (sortedKeep.length === 0) {
       dom.keepGiftGrid.innerHTML = `<div class="empty-state">${
@@ -1181,11 +1161,8 @@
   }
 
   function openExportModal() {
-    // 現在の画面のレアリティ・テーマを初期反映
-    const initialRarity = state.rarityFilter === "2" || state.rarityFilter === "3" ? state.rarityFilter : "ALL";
-    state.exportRarity = initialRarity;
     document.querySelectorAll("[data-export-rarity]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.exportRarity === initialRarity);
+      b.classList.toggle("active", b.dataset.exportRarity === state.exportRarity);
     });
 
     const curTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -1313,36 +1290,6 @@
         document.querySelectorAll("[data-display-mode]").forEach((b) => b.classList.toggle("active", b === btn));
         saveOptions();
         renderResults();
-      });
-    });
-
-    // セグメントボタン（レアリティ・表示モード）
-    document.querySelectorAll("[data-rarity]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.rarityFilter = btn.dataset.rarity;
-        document.querySelectorAll("[data-rarity]").forEach((b) => b.classList.toggle("active", b === btn));
-        renderResults();
-      });
-    });
-
-    document.querySelectorAll("[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.viewMode = btn.dataset.view;
-        document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b === btn));
-        renderResults();
-      });
-    });
-
-    // KPI クリックでセクションへスクロール
-    document.querySelectorAll("[data-view-jump]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.viewJump === "safe" ? dom.sectionSafe : dom.sectionKeep;
-        if (target.classList.contains("hidden")) {
-          state.viewMode = "BOTH";
-          document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === "BOTH"));
-          renderResults();
-        }
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
 

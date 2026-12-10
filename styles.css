@@ -718,6 +718,11 @@ button.kpi-card:hover {
   border-top: 1px solid var(--border);
 }
 
+.options-bar-single {
+  padding-top: 0;
+  border-top: none;
+}
+
 .option-group {
   display: flex;
   flex-wrap: wrap;
