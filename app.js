@@ -10,7 +10,6 @@
   const STORAGE_KEYS = {
     selected: "ba_gift_calc_selected_v1",
     presets: "ba_gift_calc_presets_v1",
-    counts: "ba_gift_calc_counts_v1",
     theme: "ba_gift_calc_theme_v1",
     options: "ba_gift_calc_options_v1",
   };
@@ -35,13 +34,11 @@
   const state = {
     selectedIds: new Set(loadJson(STORAGE_KEYS.selected, [])),
     presets: loadJson(STORAGE_KEYS.presets, []),
-    counts: loadJson(STORAGE_KEYS.counts, {}),
     searchQuery: "",
     schoolFilter: "ALL",
     onlySelectedStudents: false,
     displayMode: "detail", // detail | compact
     separateGear: false,
-    calcMode: false,
     sortMode: "default",
     activeModalGiftId: null,
     exportRarity: "ALL", // ALL | 2 | 3
@@ -52,7 +49,6 @@
   // オプション復元
   const savedOpts = loadJson(STORAGE_KEYS.options, {});
   if (typeof savedOpts.separateGear === "boolean") state.separateGear = savedOpts.separateGear;
-  if (typeof savedOpts.calcMode === "boolean") state.calcMode = savedOpts.calcMode;
   if (typeof savedOpts.sortMode === "string") state.sortMode = savedOpts.sortMode;
   if (savedOpts.displayMode === "detail" || savedOpts.displayMode === "compact") {
     state.displayMode = savedOpts.displayMode;
@@ -76,12 +72,7 @@
     studentGrid: document.getElementById("studentGrid"),
 
     separateGearChk: document.getElementById("separateGearChk"),
-    calcModeChk: document.getElementById("calcModeChk"),
     giftSortSelect: document.getElementById("giftSortSelect"),
-
-    calcSummaryPanel: document.getElementById("calcSummaryPanel"),
-    calcSummaryBody: document.getElementById("calcSummaryBody"),
-    resetCountsBtn: document.getElementById("resetCountsBtn"),
 
     emptySelectionBanner: document.getElementById("emptySelectionBanner"),
     resultsPanel: document.querySelector(".results-panel"),
@@ -391,20 +382,6 @@
     return arr;
   }
 
-  function renderCountStepper(giftId) {
-    if (!state.calcMode) return "";
-    const val = Number(state.counts[giftId] || 0);
-    return `
-      <div class="count-control" data-stop-modal="1">
-        <span class="count-control-label">所持数</span>
-        <div class="stepper">
-          <button type="button" data-step-gift="${giftId}" data-step="-1" aria-label="1減らす">−</button>
-          <input type="number" min="0" max="9999" value="${val}" data-input-gift="${giftId}" aria-label="所持数" />
-          <button type="button" data-step-gift="${giftId}" data-step="1" aria-label="1増やす">＋</button>
-        </div>
-      </div>`;
-  }
-
   function renderGiftCard(entry, kind) {
     const g = entry.gift;
 
@@ -499,87 +476,7 @@
           </div>
         </div>
         ${bodyHtml}
-        ${renderCountStepper(g.id)}
       </article>`;
-  }
-
-  function renderCalcSummary(classified) {
-    dom.calcSummaryPanel.classList.toggle("hidden", !state.calcMode);
-    if (!state.calcMode) return;
-
-    let safeSrQty = 0;
-    let safeSsrQty = 0;
-    let safeTotalExp = 0;
-    let keepTotalQty = 0;
-    let keepTotalExp = 0;
-    let univTotalQty = 0;
-    let univTotalExp = 0;
-    const perStudent = new Map();
-
-    for (const e of [...classified.safeList, ...classified.safeGearList]) {
-      const qty = Number(state.counts[e.gift.id] || 0);
-      if (qty <= 0) continue;
-      if (e.gift.rarity === 2) safeSrQty += qty;
-      else safeSsrQty += qty;
-      safeTotalExp += qty * e.gift.baseExp;
-    }
-
-    for (const e of classified.keepList) {
-      const qty = Number(state.counts[e.gift.id] || 0);
-      if (qty <= 0) continue;
-      keepTotalQty += qty;
-      const best = e.matches[0];
-      const exp = qty * best.exp;
-      keepTotalExp += exp;
-      const cur = perStudent.get(best.student.id) || { student: best.student, qty: 0, exp: 0 };
-      cur.qty += qty;
-      cur.exp += exp;
-      perStudent.set(best.student.id, cur);
-    }
-
-    for (const e of classified.univList) {
-      const qty = Number(state.counts[e.gift.id] || 0);
-      if (qty <= 0) continue;
-      univTotalQty += qty;
-      univTotalExp += qty * e.gift.baseExp;
-    }
-
-    const tailorBoxes = Math.floor(safeSrQty / 2);
-    const studentPills = [...perStudent.values()]
-      .sort((a, b) => b.exp - a.exp)
-      .map(
-        (item) => `
-          <div class="calc-student-pill">
-            <img src="${escapeHtml(item.student.icon)}" alt="" onerror="this.onerror=null;this.src='${escapeHtml(item.student.fallbackIcon)}'" />
-            <span>${escapeHtml(item.student.name)}</span>
-            <span class="pt">+${item.exp.toLocaleString()} Pt (${item.qty}個)</span>
-          </div>`
-      )
-      .join("");
-
-    dom.calcSummaryBody.innerHTML = `
-      <div class="calc-stat-box">
-        <div class="label">消費OK（★2）の所持合計</div>
-        <div class="val">${safeSrQty.toLocaleString()} 個</div>
-        <div class="sub">選択ボックス変換目安: 最大 ${tailorBoxes.toLocaleString()} 個（2個→1個）</div>
-      </div>
-      <div class="calc-stat-box">
-        <div class="label">消費OKをそのまま渡した場合</div>
-        <div class="val">+${safeTotalExp.toLocaleString()} Pt</div>
-        <div class="sub">★2: ${safeSrQty}個 / ★3: ${safeSsrQty}個</div>
-      </div>
-      <div class="calc-stat-box">
-        <div class="label">キープ分を最適生徒に渡した場合</div>
-        <div class="val">+${keepTotalExp.toLocaleString()} Pt</div>
-        <div class="sub">対象贈り物 ${keepTotalQty.toLocaleString()} 個（競合時は最上位生徒へ計上）</div>
-      </div>
-      <div class="calc-stat-box">
-        <div class="label">花束・特別の合計</div>
-        <div class="val">+${univTotalExp.toLocaleString()} Pt</div>
-        <div class="sub">${univTotalQty.toLocaleString()} 個所持</div>
-      </div>
-      ${studentPills ? `<div class="calc-student-list">${studentPills}</div>` : ""}
-    `;
   }
 
   function renderResults() {
@@ -636,9 +533,6 @@
     // 全員共通描画
     dom.univSectionBadge.textContent = `${univFiltered.length}種`;
     dom.univGiftGrid.innerHTML = univFiltered.map((e) => renderGiftCard(e, "univ")).join("");
-
-    // 計算サマリー更新
-    renderCalcSummary(classified);
   }
 
   // 贈り物詳細モーダル
@@ -1221,7 +1115,6 @@
   function saveOptions() {
     saveJson(STORAGE_KEYS.options, {
       separateGear: state.separateGear,
-      calcMode: state.calcMode,
       sortMode: state.sortMode,
       displayMode: state.displayMode,
     });
@@ -1299,56 +1192,19 @@
       renderResults();
     });
 
-    dom.calcModeChk.addEventListener("change", (e) => {
-      state.calcMode = e.target.checked;
-      saveOptions();
-      renderResults();
-    });
-
     dom.giftSortSelect.addEventListener("change", (e) => {
       state.sortMode = e.target.value;
       saveOptions();
       renderResults();
     });
 
-    dom.resetCountsBtn.addEventListener("click", () => {
-      state.counts = {};
-      saveJson(STORAGE_KEYS.counts, state.counts);
-      renderResults();
-    });
-
-    // 贈り物カードクリック＆所持数入力（イベント委譲）
+    // 贈り物カードクリック（イベント委譲）
     const resultsRoot = document.querySelector(".results-panel");
     resultsRoot.addEventListener("click", (e) => {
-      const stepBtn = e.target.closest("[data-step-gift]");
-      if (stepBtn) {
-        e.stopPropagation();
-        const gid = stepBtn.dataset.stepGift;
-        const delta = Number(stepBtn.dataset.step);
-        const next = Math.max(0, Number(state.counts[gid] || 0) + delta);
-        if (next === 0) delete state.counts[gid];
-        else state.counts[gid] = next;
-        saveJson(STORAGE_KEYS.counts, state.counts);
-        renderResults();
-        return;
-      }
-      if (e.target.closest("[data-stop-modal]")) return;
       const card = e.target.closest("[data-open-gift]");
       if (card) {
         openGiftModal(card.dataset.openGift);
       }
-    });
-
-    resultsRoot.addEventListener("input", (e) => {
-      const inp = e.target.closest("[data-input-gift]");
-      if (!inp) return;
-      const gid = inp.dataset.inputGift;
-      const val = Math.max(0, Math.min(9999, parseInt(inp.value, 10) || 0));
-      if (val === 0) delete state.counts[gid];
-      else state.counts[gid] = val;
-      saveJson(STORAGE_KEYS.counts, state.counts);
-      // フォーカスを保ったままサマリーだけ更新
-      renderCalcSummary(classifyGifts());
     });
 
     // 詳細モーダル内操作
@@ -1450,7 +1306,6 @@
   initTheme();
   initSchoolFilter();
   dom.separateGearChk.checked = state.separateGear;
-  dom.calcModeChk.checked = state.calcMode;
   dom.giftSortSelect.value = state.sortMode;
   document.querySelectorAll("[data-display-mode]").forEach((b) => {
     b.classList.toggle("active", b.dataset.displayMode === state.displayMode);
