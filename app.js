@@ -37,8 +37,8 @@
     searchQuery: "",
     schoolFilter: "ALL",
     onlySelectedStudents: false,
-    displayMode: "detail", // detail | compact
-    separateGear: false,
+    displayMode: "compact", // compact | detail
+    separateGear: true,
     sortMode: "default",
     activeModalGiftId: null,
     exportRarity: "ALL", // ALL | 2 | 3

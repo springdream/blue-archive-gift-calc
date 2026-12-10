@@ -122,18 +122,18 @@
     </aside>
 
     <!-- 右パネル：贈り物仕分け結果 -->
-    <section class="results-panel" aria-label="贈り物の仕分け結果">
+    <section class="results-panel is-compact" aria-label="贈り物の仕分け結果">
       <!-- ツールバー -->
       <div class="panel-card toolbar-card">
         <div class="options-bar options-bar-single">
           <div class="segmented" role="group" aria-label="表示形式切替">
-            <button type="button" class="seg-btn active" data-display-mode="detail">詳細表示</button>
-            <button type="button" class="seg-btn" data-display-mode="compact">簡易表示</button>
+            <button type="button" class="seg-btn active" data-display-mode="compact">簡易表示</button>
+            <button type="button" class="seg-btn" data-display-mode="detail">詳細表示</button>
           </div>
 
           <div class="option-group">
             <label class="switch-label" title="消費してOK欄から、愛用品（Unique Gear）のT2強化に使う贈り物を別枠に分けて誤消費を防ぎます">
-              <input type="checkbox" id="separateGearChk" />
+              <input type="checkbox" id="separateGearChk" checked />
               <span class="switch-ui"></span>
               <span>消費OKから愛用品素材を別枠に分ける</span>
             </label>
