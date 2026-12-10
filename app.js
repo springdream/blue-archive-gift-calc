@@ -68,7 +68,6 @@
     schoolFilterSelect: document.getElementById("schoolFilterSelect"),
     onlySelectedStudentsChk: document.getElementById("onlySelectedStudentsChk"),
     studentMatchCount: document.getElementById("studentMatchCount"),
-    samplePresetBtn: document.getElementById("samplePresetBtn"),
     studentGrid: document.getElementById("studentGrid"),
 
     separateGearChk: document.getElementById("separateGearChk"),
@@ -1148,20 +1147,6 @@
 
     dom.clearStudentsBtn.addEventListener("click", () => {
       setSelectedStudents([]);
-    });
-
-    dom.samplePresetBtn.addEventListener("click", () => {
-      // 人気キャラ4人をお試し選択（ミカ、ヒナ（ドレス）、シロコ＊テラー、ホシノ（臨戦））
-      const sampleNames = ["ミカ", "ヒナ（ドレス）", "シロコ＊テラー", "ホシノ（臨戦）"];
-      const ids = [];
-      for (const nm of sampleNames) {
-        const found = DATA.students.find((s) => s.name === nm);
-        if (found) ids.push(found.id);
-      }
-      if (ids.length === 0) {
-        ids.push(...DATA.students.slice(0, 4).map((s) => s.id));
-      }
-      setSelectedStudents(ids);
     });
 
     dom.studentGrid.addEventListener("click", (e) => {
