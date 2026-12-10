@@ -34,6 +34,7 @@
 - 本サイトは『ブルーアーカイブ -Blue Archive-』の**非公式・非営利ファンツール**であり、NEXON Games / Yostar とは一切関係ありません。
 - 掲載しているゲーム関連情報・画像等の著作権および知的財産権はすべて権利元（© NEXON Games Co., Ltd. & Yostar, Inc.）に帰属します。
 - 本リポジトリにはゲーム内画像ファイル自体は含めていません。権利者様からの削除依頼等があった場合は速やかに対応いたします。
+- 連絡先: https://x.com/sigfunc8
 - データ参照元:
   - [Blue Archive Wiki (Affection)](https://bluearchive.wiki/wiki/Affection)
   - [SchaleDB](https://schaledb.com/)
